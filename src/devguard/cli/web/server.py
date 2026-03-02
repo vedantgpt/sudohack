@@ -13,7 +13,7 @@ import threading
 import webbrowser
 import time
 from pathlib import Path
-from http.server import HTTPServer, SimpleHTTPRequestHandler
+from http.server import HTTPServer, SimpleHTTPRequestHandler, ThreadingHTTPServer
 from datetime import datetime
 
 
@@ -73,7 +73,9 @@ class DevGuardWebServer:
             def log_message(self, format, *args):
                 pass  # Silence logs
 
-        httpd = HTTPServer((self.host, self.port), Handler)
+        httpd = ThreadingHTTPServer((self.host, self.port), Handler)
+        httpd.daemon_threads = True     # Threads die with the main process
+        httpd.request_queue_size = 8
 
         if open_browser:
             def _open():
